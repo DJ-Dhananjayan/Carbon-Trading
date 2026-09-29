@@ -3,7 +3,6 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { Pool } from 'pg';
 import Redis from 'ioredis';
-import mongoose from 'mongoose';
 import { Client as MinioClient } from 'minio';
 
 import path from 'path';
@@ -56,10 +55,6 @@ export const minioClient = new MinioClient({
     secretKey: process.env.MINIO_SECRET_KEY || 'minioadmin123',
 });
 
-// MongoDB connection (for logs)
-const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/greencoins_logs';
-mongoose.connect(mongoUri).then(() => console.log('MongoDB connected'))
-    .catch((err: Error) => console.log('MongoDB connection error (non-critical):', err.message));
 
 // Routes
 app.use('/api/auth', authRoutes);
