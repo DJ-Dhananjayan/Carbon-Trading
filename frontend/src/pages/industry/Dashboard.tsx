@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Sidebar from '../../components/Sidebar';
 import IndustryScene from '../../components/IndustryScene';
+import ApproxTag from '../../components/ApproxTag';
 import api from '../../api';
 
 export default function IndustryDashboard() {
@@ -73,13 +74,13 @@ export default function IndustryDashboard() {
                             <p className="text-3xl font-bold text-blue-400 mt-1">{data?.purchased_credits || 0}</p>
                         </div>
                         <div className="stat-card">
-                            <p className="text-slate-400 text-sm">Carbon Offset</p>
-                            <p className="text-3xl font-bold text-blue-400 mt-1">{data?.carbon_offset || 0} kg</p>
+                            <p className="text-slate-400 text-sm flex items-center">Carbon Offset<ApproxTag reason="Approximated CO₂ offset from purchased simulated credits." /></p>
+                            <p className="text-3xl font-bold text-blue-400 mt-1">~{data?.carbon_offset || 0} kg</p>
                         </div>
                         <div className="stat-card">
-                            <p className="text-slate-400 text-sm">Carbon Points</p>
+                            <p className="text-slate-400 text-sm flex items-center">Carbon Points<ApproxTag reason="Approximate net points (offset credits minus uploaded emissions)." /></p>
                             <p className={`text-3xl font-bold mt-1 ${carbonPoints >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
-                                {carbonPoints}
+                                ~{carbonPoints}
                             </p>
                         </div>
                         <div className="stat-card">
@@ -122,7 +123,7 @@ export default function IndustryDashboard() {
                                     {data.recent_purchases.map((c: any) => (
                                         <tr key={c.id}>
                                             <td>{c.plant_species}</td>
-                                            <td>{c.carbon_value} kg</td>
+                                            <td>~{c.carbon_value} kg<ApproxTag reason="Approximated CO₂e credit estimate." /></td>
                                             <td>₹{c.price}</td>
                                             <td>{c.creator_name}</td>
                                             <td>{new Date(c.updated_at).toLocaleDateString()}</td>

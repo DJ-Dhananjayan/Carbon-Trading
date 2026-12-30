@@ -13,18 +13,29 @@ const EXAMPLE_CSV = `Year,Pollutant_Gas_Name,Pollutant_Total_tons,Manufactured_P
 2025,CO2,3871.0,Copper Sheets & Wires`;
 
 function parseCsvToJson(content: string): any[] {
-    const lines = content.trim().split('\n');
+    const lines = content.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
     if (lines.length < 2) return [];
     const headers = lines[0].split(',').map(h => h.trim());
+    const findCol = (name: string) => headers.findIndex(h => h.toLowerCase() === name.toLowerCase());
+    const yearIdx = findCol('Year');
+    const gasIdx = findCol('Pollutant_Gas_Name');
+    const tonsIdx = findCol('Pollutant_Total_tons');
+    const prodIdx = findCol('Manufactured_Product');
+    if (yearIdx === -1 || gasIdx === -1 || tonsIdx === -1 || prodIdx === -1) return [];
+
     const rows: any[] = [];
     for (let i = 1; i < lines.length; i++) {
         const vals = lines[i].split(',').map(v => v.trim());
-        if (vals.length >= 4) {
+        const year = parseInt(vals[yearIdx], 10);
+        const tons = parseFloat(vals[tonsIdx]);
+        const gas = vals[gasIdx];
+        const prod = vals[prodIdx];
+        if (!isNaN(year) && !isNaN(tons) && tons >= 0 && gas && prod) {
             rows.push({
-                Year: parseInt(vals[headers.indexOf('Year')] || vals[0]),
-                Pollutant_Gas_Name: vals[headers.indexOf('Pollutant_Gas_Name')] || vals[1],
-                Pollutant_Total_tons: parseFloat(vals[headers.indexOf('Pollutant_Total_tons')] || vals[2]),
-                Manufactured_Product: vals[headers.indexOf('Manufactured_Product')] || vals[3],
+                Year: year,
+                Pollutant_Gas_Name: gas,
+                Pollutant_Total_tons: tons,
+                Manufactured_Product: prod,
             });
         }
     }
@@ -62,14 +73,14 @@ export default function RegisterPage() {
                 setCsvData([]);
                 return;
             }
-            // Client-side absorbability check
-            const allNonAbsorbable = rows.every(r => {
+            // Client-side absorbability check: require at least one known absorbable/partial gas
+            const hasAbsorbable = rows.some(r => {
                 const gas = r.Pollutant_Gas_Name.trim().toUpperCase();
                 const key = Object.keys(ABSORBABLE_MAP).find(k => k.toUpperCase() === gas);
-                return key ? ABSORBABLE_MAP[key] === 'No' : false;
+                return key ? (ABSORBABLE_MAP[key] === 'Yes' || ABSORBABLE_MAP[key] === 'Partial') : false;
             });
-            if (allNonAbsorbable) {
-                setCsvError('Registration denied — all your pollutants (CO, N2O) cannot be absorbed by plants. At least one absorbable pollutant is required.');
+            if (!hasAbsorbable) {
+                setCsvError('Registration denied — at least one known plant-absorbable pollutant (CO2, VOCs, SO2, NOx, NH3, O3) is required.');
                 setCsvData([]);
                 return;
             }

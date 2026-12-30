@@ -168,7 +168,7 @@ export class IngestionService {
         let mlErrorMsg = '';
 
         try {
-            const mlUrl = process.env.ML_SERVICE_URL || 'http://localhost:8000';
+            const mlUrl = process.env.ML_SERVICE_URL || 'http://ml-service:8000';
             const formData = new FormData();
             formData.append('image', imageBuffer, {
                 filename: originalFilename,

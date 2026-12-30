@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
 import Sidebar from '../../components/Sidebar';
 import CarbonTree from '../../components/CarbonTree';
+import ApproxTag from '../../components/ApproxTag';
 import api from '../../api';
 
 /* ─── Parallax Card ─── */
@@ -36,7 +37,7 @@ function ParallaxCard({ children, className = '', style = {} }: any) {
 }
 
 /* ─── Stat Card ─── */
-function StatCard({ icon, label, value, sub, color, onClick, animate = false }: any) {
+function StatCard({ icon, label, value, sub, color, onClick, animate = false, approx = false, approxReason }: any) {
     return (
         <ParallaxCard>
             <motion.div
@@ -56,7 +57,10 @@ function StatCard({ icon, label, value, sub, color, onClick, animate = false }: 
                 <div className="flex items-start gap-3">
                     <span className="text-2xl">{icon}</span>
                     <div className="flex-1 min-w-0">
-                        <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">{label}</p>
+                        <p className="text-xs text-slate-500 uppercase tracking-wider mb-1 flex items-center">
+                            {label}
+                            {approx && <ApproxTag reason={approxReason} />}
+                        </p>
                         <p className="text-2xl font-black truncate" style={{ color }}>
                             {animate ? (
                                 <motion.span
@@ -82,7 +86,7 @@ function CarbonFlowBar({ obsSummary, plantsSummary }: any) {
         { icon: '🌿', label: 'Plant', val: `${plantsSummary.total_plants} registered` },
         { icon: '📸', label: 'Observe', val: `${obsSummary.today_completed}/${plantsSummary.total_plants} today` },
         { icon: '🔬', label: 'Analyse', val: 'ML + allometric' },
-        { icon: '⛓️', label: 'Mint', val: 'SHA-256 ledger' },
+        { icon: '⛓️', label: 'Mint', val: 'Simulated ledger' },
         { icon: '💰', label: 'Earn', val: '₹100/kg CO₂' },
     ];
 
@@ -146,10 +150,10 @@ function CreditRow({ c }: { c: any }) {
                         <div className="h-full rounded-full bg-emerald-500"
                             style={{ width: `${Math.min(c.plant_health || 0, 100)}%` }} />
                     </div>
-                    <span className="text-xs text-slate-400">{c.plant_health || '—'}%</span>
+                    <span className="text-xs text-slate-400">{c.plant_health || '—'}%<ApproxTag reason="Approximated health score from simulated ML model." /></span>
                 </div>
             </td>
-            <td className="font-mono text-emerald-400 text-sm">{Number(c.carbon_value || 0).toFixed(3)} kg</td>
+            <td className="font-mono text-emerald-400 text-sm">~{Number(c.carbon_value || 0).toFixed(3)} kg<ApproxTag reason="Approximated CO₂e from allometric model." /></td>
             <td>
                 <span className="text-xs font-bold px-2.5 py-1 rounded-full" style={{ background: `${color}20`, color }}>
                     {c.status}
@@ -247,7 +251,7 @@ export default function UserDashboard() {
                                         WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
                                     }}>Dashboard</span>
                                 </h1>
-                                <p className="text-slate-500 text-sm mt-1">Biological telemetry • Ledger credits • Wallet accounting</p>
+                                <p className="text-slate-500 text-sm mt-1">Simulated telemetry • Approximated CO₂e estimates • Demo ledger</p>
                             </div>
                             <div className="flex items-center gap-3">
                                 <motion.button
@@ -277,11 +281,11 @@ export default function UserDashboard() {
                         {/* Stat Cards */}
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                             <StatCard icon="🏅" label="Carbon Credits" value={totalCredits}
-                                color="#10b981" sub="Verified on SHA-256 ledger" animate />
+                                color="#10b981" sub="Simulated in-memory ledger" animate />
                             <StatCard icon="💰" label="Wallet Balance" value={`₹${walletBalance.toFixed(2)}`}
                                 color="#f59e0b" sub="Simulated fiat balance" onClick={() => navigate('/user/wallet')} animate />
-                            <StatCard icon="⚡" label="Carbon Points" value={carbonPoints.toFixed(2)}
-                                color="#34d399" sub="1 kg CO₂ = 1 unit = ₹100" animate />
+                            <StatCard icon="⚡" label="Carbon Points" value={`~${carbonPoints.toFixed(2)}`}
+                                color="#34d399" sub="1 kg CO₂ ≈ 1 unit = ₹100" animate approx approxReason="Approximated carbon points from simulated ML & allometric estimates." />
                             <StatCard icon="🪴" label="Registered Plants"
                                 value={plantsSummary.total_plants}
                                 color="#6ee7b7"
@@ -293,10 +297,10 @@ export default function UserDashboard() {
                         {/* Secondary stats */}
                         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                             {[
-                                { icon: '📸', label: "Today's Logs", val: `${obsSummary.today_completed} / ${plantsSummary.total_plants}`, color: '#60a5fa' },
-                                { icon: '🌲', label: 'CO₂e Stock (Biomass)', val: `${Number(obsSummary.total_standing_co2e_stock || 0).toFixed(2)} kg`, color: '#34d399' },
-                                { icon: '↗️', label: 'Daily Sequestration', val: `+${Number(obsSummary.total_daily_sequestration_rate || 0).toFixed(3)} kg/day`, color: '#10b981' },
-                                { icon: '📡', label: 'IoT Cameras', val: `${devicesSummary.total_devices} (${devicesSummary.active_devices} active)`, color: '#a78bfa' },
+                                { icon: '📸', label: "Today's Logs", val: `${obsSummary.today_completed} / ${plantsSummary.total_plants}`, color: '#60a5fa', approx: false },
+                                { icon: '🌲', label: 'CO₂e Stock (Biomass)', val: `~${Number(obsSummary.total_standing_co2e_stock || 0).toFixed(2)} kg`, color: '#34d399', approx: true },
+                                { icon: '↗️', label: 'Daily Sequestration', val: `~+${Number(obsSummary.total_daily_sequestration_rate || 0).toFixed(3)} kg/day`, color: '#10b981', approx: true },
+                                { icon: '📡', label: 'IoT Cameras', val: `${devicesSummary.total_devices} (${devicesSummary.active_devices} active)`, color: '#a78bfa', approx: false },
                             ].map((s, i) => (
                                 <motion.div
                                     key={i}
@@ -307,7 +311,10 @@ export default function UserDashboard() {
                                     style={{ background: `${s.color}09`, border: `1px solid ${s.color}20` }}
                                 >
                                     <div className="text-lg mb-1">{s.icon}</div>
-                                    <p className="text-xs text-slate-500 uppercase tracking-wider">{s.label}</p>
+                                    <p className="text-xs text-slate-500 uppercase tracking-wider flex items-center">
+                                        {s.label}
+                                        {s.approx && <ApproxTag reason="Approximated biological carbon estimate (simulated ML + allometric lookup)." />}
+                                    </p>
                                     <p className="text-base font-bold mt-1" style={{ color: s.color }}>{s.val}</p>
                                 </motion.div>
                             ))}

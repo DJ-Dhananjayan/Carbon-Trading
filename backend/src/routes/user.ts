@@ -613,11 +613,18 @@ router.get('/plants/:id', authenticate, authorize('USER'), async (req: AuthReque
             [plantId, userId]
         );
 
-        const todayStr = new Date().toISOString().split('T')[0];
-        const todayObservation = obsRes.rows.find(o => {
-            const obsDateStr = new Date(o.observation_date).toISOString().split('T')[0];
-            return obsDateStr === todayStr;
-        });
+        const toLocalDateStr = (val: Date | string): string => {
+            if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}/.test(val)) {
+                return val.substring(0, 10);
+            }
+            const d = new Date(val);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        };
+        const todayStr = toLocalDateStr(new Date());
+        const todayObservation = obsRes.rows.find(o => toLocalDateStr(o.observation_date) === todayStr);
 
         res.json({
             plant: {
@@ -771,11 +778,18 @@ router.get('/plants/:id/observations', authenticate, authorize('USER'), async (r
             [plantId, userId]
         );
 
-        const todayStr = new Date().toISOString().split('T')[0];
-        const todayObservation = obsRes.rows.find(o => {
-            const obsDateStr = new Date(o.observation_date).toISOString().split('T')[0];
-            return obsDateStr === todayStr;
-        });
+        const toLocalDateStr = (val: Date | string): string => {
+            if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}/.test(val)) {
+                return val.substring(0, 10);
+            }
+            const d = new Date(val);
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        };
+        const todayStr = toLocalDateStr(new Date());
+        const todayObservation = obsRes.rows.find(o => toLocalDateStr(o.observation_date) === todayStr);
 
         const formatObs = (o: any) => {
             if (!o) return null;
@@ -844,7 +858,7 @@ router.get('/observations/:id/image', authenticate, async (req: AuthRequest, res
         }
 
         const obs = obsRes.rows[0];
-        if (obs.user_id !== userId && userRole !== 'ADMIN' && userRole !== 'GOVERNMENT') {
+        if (obs.user_id !== userId && userRole !== 'GOVERNMENT') {
             return res.status(403).json({ error: 'Forbidden: Access to observation image denied' });
         }
 

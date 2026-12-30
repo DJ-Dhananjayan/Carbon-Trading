@@ -43,7 +43,15 @@ export default function Sidebar({ role }: SidebarProps) {
             <Link to="/" className="text-xl font-bold mb-1 !text-emerald-400 no-underline px-3">
                 🌿 GREEN COINS
             </Link>
-            <p className="text-xs text-slate-500 px-4 mb-6">{role} Portal</p>
+            <p className="text-xs text-slate-500 px-4 mb-2">{role} Portal</p>
+            <div className="px-4 mb-5">
+                <span
+                    title="Runs with simulated payments, in-memory ledger, and approximated ML/allometric carbon estimates."
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/25"
+                >
+                    <span>🧪</span> Simulation • ~approx data
+                </span>
+            </div>
 
             {user && (
                 <div className="px-4 mb-6">

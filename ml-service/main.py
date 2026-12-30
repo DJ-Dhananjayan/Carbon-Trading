@@ -1306,7 +1306,6 @@ async def analyze_pollution(request: PollutionAnalysisRequest):
     total_tons = 0.0
     breakdown = []
     has_absorbable = False
-    all_non_absorbable = True
 
     for row in request.data:
         gas = row.Pollutant_Gas_Name.strip().upper()
@@ -1319,9 +1318,6 @@ async def analyze_pollution(request: PollutionAnalysisRequest):
         absorbability = POLLUTANT_ABSORBABILITY.get(gas_key, "Unknown")
         if absorbability in ("Yes", "Partial"):
             has_absorbable = True
-            all_non_absorbable = False
-        elif absorbability == "Unknown":
-            all_non_absorbable = False
 
         total_tons += row.Pollutant_Total_tons
         breakdown.append({
@@ -1329,7 +1325,7 @@ async def analyze_pollution(request: PollutionAnalysisRequest):
             "product": row.Manufactured_Product, "absorbable": absorbability,
         })
 
-    can_register = has_absorbable or not all_non_absorbable
+    can_register = has_absorbable
     total_kg = total_tons * 1000
     total_units_needed = round(total_kg)
     total_cost_inr = round(total_kg * PRICE_PER_KG, 2)
@@ -1344,7 +1340,7 @@ async def analyze_pollution(request: PollutionAnalysisRequest):
         "absorbability_table": POLLUTANT_ABSORBABILITY,
         "message": "Registration approved — your pollutants can be offset by plants."
             if can_register else
-            "Registration denied — your pollutants (CO, N2O) cannot be absorbed by plants.",
+            "Registration denied — at least one known plant-absorbable pollutant (CO2, VOCs, SO2, NOx, NH3, O3) is required.",
     }
 
 
@@ -1364,7 +1360,7 @@ async def health():
                 "svm_train_accuracy": round(_svm_train_acc, 3),
             },
             "part2_health_prediction": {
-                "model": "RandomForestRegressor (150 trees, max_depth=12)",
+                "model": "RandomForestRegressor (50 trees, max_depth=10)",
                 "feature_count": 9,
                 "features": "green/dark-green/yellow/brown ratios, coverage, edge_density, saturation, value, GLCM",
                 "train_r2_score": round(_rf_r2, 3),

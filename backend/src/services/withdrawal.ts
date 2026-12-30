@@ -232,7 +232,7 @@ export class WithdrawalService {
         }
 
         const w = res.rows[0];
-        if (w.user_id !== userId && userRole !== 'ADMIN' && userRole !== 'GOVERNMENT') {
+        if (w.user_id !== userId && userRole !== 'GOVERNMENT') {
             const err: any = new Error('Forbidden: You do not have access to this withdrawal record');
             err.statusCode = 403;
             throw err;

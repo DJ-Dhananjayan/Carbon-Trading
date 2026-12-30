@@ -27,14 +27,6 @@ services:
     volumes:
       - redis_data:/data
 
-  # MongoDB (Logs)
-  mongo:
-    image: mongo:7
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo_data:/data/db
-
   # MinIO (S3-compatible storage)
   minio:
     image: minio/minio:latest
@@ -54,7 +46,7 @@ services:
     ports:
       - "8000:8000"
     healthcheck:
-      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -79,7 +71,6 @@ services:
       POSTGRES_PASSWORD: greencoins_secret
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      MONGO_URI: mongodb://mongo:27017/greencoins_logs
       JWT_SECRET: greencoins_dev_jwt_secret_2024
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-rzp_test_placeholder}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-placeholder_secret}
@@ -95,12 +86,10 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
-      mongo:
-        condition: service_started
       minio:
         condition: service_started
-      #      ml-service:
-      #        condition: service_started
+      ml-service:
+        condition: service_started
       blockchain:
         condition: service_started
 
@@ -129,5 +118,4 @@ services:
 volumes:
   postgres_data:
   redis_data:
-  mongo_data:
   minio_data:

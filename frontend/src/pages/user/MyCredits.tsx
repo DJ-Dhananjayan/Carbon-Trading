@@ -2,15 +2,26 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Sidebar from '../../components/Sidebar';
+import ApproxTag from '../../components/ApproxTag';
 import api from '../../api';
 
 export default function MyCredits() {
     const navigate = useNavigate();
     const [credits, setCredits] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    const loadCredits = () => {
+        setLoading(true);
+        setError(null);
+        api.get('/user/credits')
+            .then(r => setCredits(r.data.credits || []))
+            .catch(err => setError(err.response?.data?.error || 'Failed to load your carbon credits'))
+            .finally(() => setLoading(false));
+    };
 
     useEffect(() => {
-        api.get('/user/credits').then(r => setCredits(r.data.credits || [])).catch(() => { }).finally(() => setLoading(false));
+        loadCredits();
     }, []);
 
     return (
@@ -34,7 +45,12 @@ export default function MyCredits() {
                         </button>
                     </div>
 
-                    {loading ? <p>Loading...</p> : credits.length === 0 ? (
+                    {loading ? <p>Loading...</p> : error ? (
+                        <div className="card text-center py-10 border-red-500/30 bg-red-500/5">
+                            <p className="text-red-400 text-sm mb-4">⚠️ {error}</p>
+                            <button onClick={loadCredits} className="btn-primary">🔄 Retry</button>
+                        </div>
+                    ) : credits.length === 0 ? (
                         <div className="card text-center py-12">
                             <p className="text-4xl mb-4">🌿</p>
                             <p className="text-slate-400 mb-4">No credits yet. Start by creating your first carbon credit!</p>
@@ -59,11 +75,11 @@ export default function MyCredits() {
                                                 </button>
                                             )}
                                         </div>
-                                        <div className="flex gap-6 text-sm text-slate-400">
+                                        <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-slate-400">
                                             <span>Species: <strong className="text-slate-300 capitalize">{c.plant_species}</strong></span>
-                                            <span>Carbon: <strong className="text-slate-300">{c.carbon_value} kg</strong></span>
-                                            <span>Points: <strong className="text-emerald-400">{c.carbon_points}</strong></span>
-                                            <span>Price: ₹{c.price}</span>
+                                            <span>Carbon: <strong className="text-slate-300">~{c.carbon_value} kg</strong><ApproxTag reason="Approximated CO₂e from ML species/health estimate and allometric model." /></span>
+                                            <span>Points: <strong className="text-emerald-400">~{c.carbon_points}</strong><ApproxTag reason="1 point ≈ 1 kg approximated CO₂e." /></span>
+                                            <span>Price: ₹{c.price}<ApproxTag reason="Simulated fixed rate (₹100/kg CO₂e)." /></span>
                                         </div>
                                     </div>
                                     <div className="text-right">

@@ -188,7 +188,7 @@ const steps = [
     },
     {
         icon: '🏭', number: '04', title: 'Industry Trading',
-        desc: 'Industries browse verified credits on the marketplace, purchase to offset emissions obligations, and receive blockchain-verified ownership records.',
+        desc: 'Industries browse verified credits on the marketplace, purchase to offset emissions obligations, and receive simulated ledger ownership records.',
         color: '#a3e635', glow: 'rgba(163,230,53,0.25)',
     },
     {

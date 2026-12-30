@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Sidebar from '../../components/Sidebar';
 import LiveCountdown from '../../components/LiveCountdown';
+import ApproxTag from '../../components/ApproxTag';
 import api from '../../api';
 
 export default function CreateCredit() {
@@ -221,9 +222,9 @@ export default function CreateCredit() {
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-slate-500 text-xs uppercase">Dry Biomass</p>
+                                    <p className="text-slate-500 text-xs uppercase flex items-center">Dry Biomass<ApproxTag reason="Estimated dry biomass from simulated allometric scaling." /></p>
                                     <p className="text-slate-200 font-semibold mt-0.5">
-                                        {parseFloat(
+                                        ~{parseFloat(
                                             String(
                                                 result.ml_prediction?.dry_biomass_kg ||
                                                 result.ml_prediction?.carbon_analysis?.dry_biomass_kg ||
@@ -234,15 +235,15 @@ export default function CreateCredit() {
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-slate-500 text-xs uppercase">Carbon Points Earned</p>
+                                    <p className="text-slate-500 text-xs uppercase flex items-center">Carbon Points Earned<ApproxTag reason="Approximated points (1 pt ≈ 1 kg CO₂e)." /></p>
                                     <p className="text-emerald-400 font-bold text-lg mt-0.5">
-                                        +{parseFloat(String(result.carbon_points || 0)).toFixed(2)} pts
+                                        ~+{parseFloat(String(result.carbon_points || 0)).toFixed(2)} pts
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-slate-500 text-xs uppercase">Health Score</p>
+                                    <p className="text-slate-500 text-xs uppercase flex items-center">Health Score<ApproxTag reason="Estimated plant health from simulated RandomForest model." /></p>
                                     <p className="text-teal-300 font-semibold mt-0.5">
-                                        {result.ml_prediction?.plant_health || 70}%
+                                        ~{result.ml_prediction?.plant_health || 70}%
                                     </p>
                                 </div>
                                 <div>
@@ -392,9 +393,9 @@ export default function CreateCredit() {
                                         elapsed from their last claim date.
                                     </li>
                                     <li>
-                                        <strong className="text-slate-300">Scientific Formula:</strong> Converts
-                                        allometric dry biomass to carbon stock (× 0.47) and CO₂e
-                                        (× 44/12), granting 1 Point per kg CO₂e.
+                                        <strong className="text-slate-300">Approximate Formula (Simulation):</strong> Converts
+                                        estimated dry biomass to carbon stock (× 0.47) and CO₂e
+                                        (× 44/12), granting ~1 Point per kg CO₂e. Values are approximated for demo purposes.
                                     </li>
                                 </ul>
                             </div>

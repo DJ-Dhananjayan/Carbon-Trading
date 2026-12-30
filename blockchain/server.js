@@ -48,23 +48,31 @@ app.post('/api/transfer', (req, res) => {
     const { asset_id, from_owner, to_owner, idempotency_key } = req.body;
     
     if (!ledger[asset_id]) {
-        // create it if missing for demo purposes, though in reality it should exist
+        // Recreate in-memory entry if the simulated blockchain container restarted
         const txId = generateTxId();
         ledger[asset_id] = {
             asset_id, owner_id: to_owner, status: 'ACTIVE', created_at: new Date().toISOString(),
             history: [{ tx_id: txId, action: 'TRANSFER', from: from_owner, to: to_owner, idempotency_key, timestamp: new Date().toISOString() }]
         };
-        console.log(`[BLOCKCHAIN] Forced creation on transfer: ${asset_id}`);
-        return res.json({ transaction_id: txId, asset_id, new_owner: to_owner, status: 'committed' });
+        console.log(`[BLOCKCHAIN] Warning: Recreated missing in-memory asset on transfer: ${asset_id}`);
+        return res.json({ transaction_id: txId, asset_id, new_owner: to_owner, status: 'committed', recreated: true });
     }
 
-    // Check for idempotency
+    // Check for idempotency BEFORE ownership check (since owner is already to_owner on replay)
     if (idempotency_key) {
         const existingTx = ledger[asset_id].history.find(h => h.idempotency_key === idempotency_key);
         if (existingTx) {
             console.log(`[BLOCKCHAIN] Transfer already processed (idempotent): ${asset_id} to ${to_owner}`);
             return res.json({ transaction_id: existingTx.tx_id, asset_id, new_owner: ledger[asset_id].owner_id, status: 'already_committed' });
         }
+    }
+
+    // Verify ownership before transferring
+    if (from_owner !== undefined && from_owner !== null && String(ledger[asset_id].owner_id) !== String(from_owner)) {
+        console.log(`[BLOCKCHAIN] Transfer rejected (ownership mismatch): ${asset_id} owned by ${ledger[asset_id].owner_id}, got from_owner=${from_owner}`);
+        return res.status(409).json({
+            error: `Ownership mismatch: asset ${asset_id} is owned by ${ledger[asset_id].owner_id}, not ${from_owner}`,
+        });
     }
 
     const txId = generateTxId();

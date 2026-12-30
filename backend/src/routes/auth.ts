@@ -77,11 +77,6 @@ router.post('/register', upload.single('pollution_csv'), async (req: Request, re
             }
         }
 
-        const existingUser = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
-        if (existingUser.rows.length > 0) {
-            return res.status(400).json({ error: 'Email already registered' });
-        }
-
         const password_hash = await bcrypt.hash(password, 10);
 
         const result = await pool.query(
@@ -175,26 +170,31 @@ router.post('/login', async (req: Request, res: Response) => {
 
 // ── Helper: Parse CSV string ──
 function parseCsv(content: string): any[] {
-    const lines = content.trim().split('\n');
+    const lines = content.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
     if (lines.length < 2) return [];
 
     const headers = lines[0].split(',').map(h => h.trim());
-    const requiredHeaders = ['Year', 'Pollutant_Gas_Name', 'Pollutant_Total_tons', 'Manufactured_Product'];
-    const hasHeaders = requiredHeaders.every(rh =>
-        headers.some(h => h.toLowerCase() === rh.toLowerCase())
-    );
+    const findCol = (name: string) => headers.findIndex(h => h.toLowerCase() === name.toLowerCase());
+    const yearIdx = findCol('Year');
+    const gasIdx = findCol('Pollutant_Gas_Name');
+    const tonsIdx = findCol('Pollutant_Total_tons');
+    const prodIdx = findCol('Manufactured_Product');
 
-    if (!hasHeaders) return [];
+    if (yearIdx === -1 || gasIdx === -1 || tonsIdx === -1 || prodIdx === -1) return [];
 
     const rows: any[] = [];
     for (let i = 1; i < lines.length; i++) {
         const values = lines[i].split(',').map(v => v.trim());
-        if (values.length >= 4) {
+        const year = parseInt(values[yearIdx], 10);
+        const tons = parseFloat(values[tonsIdx]);
+        const gas = values[gasIdx];
+        const prod = values[prodIdx];
+        if (!isNaN(year) && !isNaN(tons) && tons >= 0 && gas && prod) {
             rows.push({
-                Year: parseInt(values[headers.indexOf('Year')] || values[0]),
-                Pollutant_Gas_Name: values[headers.indexOf('Pollutant_Gas_Name')] || values[1],
-                Pollutant_Total_tons: parseFloat(values[headers.indexOf('Pollutant_Total_tons')] || values[2]),
-                Manufactured_Product: values[headers.indexOf('Manufactured_Product')] || values[3],
+                Year: year,
+                Pollutant_Gas_Name: gas,
+                Pollutant_Total_tons: tons,
+                Manufactured_Product: prod,
             });
         }
     }
@@ -224,7 +224,6 @@ function getAbsorbability(gas: string): string {
 function localPollutionCheck(data: any[]): any {
     let totalTons = 0;
     let hasAbsorbable = false;
-    let allNonAbsorbable = true;
 
     for (const row of data) {
         const gas = row.Pollutant_Gas_Name || '';
@@ -233,19 +232,16 @@ function localPollutionCheck(data: any[]): any {
 
         if (absorbability === 'Yes' || absorbability === 'Partial') {
             hasAbsorbable = true;
-            allNonAbsorbable = false;
-        } else if (absorbability === 'Unknown') {
-            allNonAbsorbable = false;
         }
     }
 
-    const canRegister = hasAbsorbable || !allNonAbsorbable;
+    const canRegister = hasAbsorbable;
     return {
         can_register: canRegister,
         total_pollution_tons: Math.round(totalTons * 100) / 100,
         message: canRegister
             ? 'Registration approved — your pollutants can be offset by plants.'
-            : 'Registration denied — your pollutants (CO, N2O) cannot be absorbed by plants.',
+            : 'Registration denied — at least one known plant-absorbable pollutant (CO2, VOCs, SO2, NOx, NH3, O3) is required.',
     };
 }
 

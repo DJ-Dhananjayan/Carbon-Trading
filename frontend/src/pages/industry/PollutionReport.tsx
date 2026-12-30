@@ -1,17 +1,39 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Sidebar from '../../components/Sidebar';
+import ApproxTag from '../../components/ApproxTag';
 import api from '../../api';
 
 export default function PollutionReport() {
     const [data, setData] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    const loadReport = () => {
+        setLoading(true);
+        setError(null);
+        api.get('/industry/pollution-report')
+            .then(r => setData(r.data))
+            .catch(err => setError(err.response?.data?.error || 'Failed to load pollution report'))
+            .finally(() => setLoading(false));
+    };
 
     useEffect(() => {
-        api.get('/industry/pollution-report').then(r => setData(r.data)).catch(() => { }).finally(() => setLoading(false));
+        loadReport();
     }, []);
 
     if (loading) return <div className="flex"><Sidebar role="INDUSTRY" /><div className="ml-[260px] p-8 flex-1">Loading...</div></div>;
+    if (error) return (
+        <div className="flex">
+            <Sidebar role="INDUSTRY" />
+            <div className="ml-[260px] p-8 flex-1">
+                <div className="card max-w-lg mx-auto text-center py-10 border-red-500/30 bg-red-500/5">
+                    <p className="text-red-400 text-sm mb-4">⚠️ {error}</p>
+                    <button onClick={loadReport} className="btn-primary">🔄 Retry</button>
+                </div>
+            </div>
+        </div>
+    );
 
     return (
         <div className="flex">
@@ -23,7 +45,7 @@ export default function PollutionReport() {
                     <div className="stat-card mb-8">
                         <p className="text-slate-400 text-sm">Total Recorded Pollution</p>
                         <p className="text-4xl font-bold text-amber-400 mt-1">{data?.total_pollution_tons || 0} tons</p>
-                        <p className="text-xs text-slate-500 mt-1">= {((data?.total_pollution_tons || 0) * 1000).toLocaleString()} kg = ₹{((data?.total_pollution_tons || 0) * 1000 * 100).toLocaleString()} to offset</p>
+                        <p className="text-xs text-slate-500 mt-1">≈ {((data?.total_pollution_tons || 0) * 1000).toLocaleString()} kg ≈ ₹{((data?.total_pollution_tons || 0) * 1000 * 100).toLocaleString()} to offset<ApproxTag reason="Estimated offset cost using simulated fixed rate (₹100/kg CO₂)." /></p>
                     </div>
 
                     {/* Year-over-Year Summary */}
@@ -69,7 +91,7 @@ export default function PollutionReport() {
                                             </span>
                                         </div>
                                         <p className="text-2xl font-bold text-slate-200">{parseFloat(p.total_tons).toFixed(1)} tons</p>
-                                        <p className="text-xs text-slate-500 mt-1">= ₹{(parseFloat(p.total_tons) * 1000 * 100).toLocaleString()} offset cost</p>
+                                        <p className="text-xs text-slate-500 mt-1">≈ ₹{(parseFloat(p.total_tons) * 1000 * 100).toLocaleString()} offset cost<ApproxTag reason="Simulated offset cost estimate at ₹100/kg." /></p>
                                     </div>
                                 ))}
                             </div>

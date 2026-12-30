@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import LiveCountdown from './LiveCountdown';
+import ApproxTag from './ApproxTag';
 import api from '../api';
 
 export interface ClaimRecord {
@@ -427,25 +428,25 @@ export default function PlantDetailModal({ plant, onClose, onObservationAdded }:
                         {/* Plant Metrics Overview */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div className="bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
-                                <p className="text-[11px] text-slate-400">Health Score</p>
-                                <p className="text-lg font-bold text-emerald-400">{plant.current_health}%</p>
+                                <p className="text-[11px] text-slate-400 flex items-center">Health Score<ApproxTag /></p>
+                                <p className="text-lg font-bold text-emerald-400">~{plant.current_health}%</p>
                             </div>
                             <div className="bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
-                                <p className="text-[11px] text-slate-400">Dry Biomass</p>
+                                <p className="text-[11px] text-slate-400 flex items-center">Dry Biomass<ApproxTag /></p>
                                 <p className="text-lg font-bold text-slate-200">
-                                    {parseFloat(String(plant.current_biomass || 0)).toFixed(2)} kg
+                                    ~{parseFloat(String(plant.current_biomass || 0)).toFixed(2)} kg
                                 </p>
                             </div>
                             <div className="bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
-                                <p className="text-[11px] text-slate-400">Total CO₂e</p>
+                                <p className="text-[11px] text-slate-400 flex items-center">Total CO₂e<ApproxTag /></p>
                                 <p className="text-lg font-bold text-teal-300">
-                                    {parseFloat(String(plant.current_co2e || 0)).toFixed(2)} kg
+                                    ~{parseFloat(String(plant.current_co2e || 0)).toFixed(2)} kg
                                 </p>
                             </div>
                             <div className="bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
-                                <p className="text-[11px] text-slate-400">Annual Points</p>
+                                <p className="text-[11px] text-slate-400 flex items-center">Annual Points<ApproxTag /></p>
                                 <p className="text-lg font-bold text-emerald-400">
-                                    {parseFloat(String(plant.total_carbon_points || 0)).toFixed(2)}
+                                    ~{parseFloat(String(plant.total_carbon_points || 0)).toFixed(2)}
                                 </p>
                             </div>
                         </div>
@@ -531,27 +532,27 @@ export default function PlantDetailModal({ plant, onClose, onObservationAdded }:
 
                                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-900/60 p-3 rounded-lg border border-slate-800/80 mb-3">
                                                 <div>
-                                                    <span className="text-slate-500 block">Health</span>
+                                                    <span className="text-slate-500 block">Health<ApproxTag /></span>
                                                     <span className="font-semibold text-emerald-400">
-                                                        {claim.health_score}%
+                                                        ~{claim.health_score}%
                                                     </span>
                                                 </div>
                                                 <div>
-                                                    <span className="text-slate-500 block">Dry Biomass</span>
+                                                    <span className="text-slate-500 block">Dry Biomass<ApproxTag /></span>
                                                     <span className="font-semibold text-slate-300">
-                                                        {parseFloat(String(claim.biomass_kg || 0)).toFixed(2)} kg
+                                                        ~{parseFloat(String(claim.biomass_kg || 0)).toFixed(2)} kg
                                                     </span>
                                                 </div>
                                                 <div>
-                                                    <span className="text-slate-500 block">CO₂e Issued</span>
+                                                    <span className="text-slate-500 block">CO₂e Issued<ApproxTag /></span>
                                                     <span className="font-semibold text-teal-300">
-                                                        {parseFloat(String(claim.co2e_kg || 0)).toFixed(2)} kg
+                                                        ~{parseFloat(String(claim.co2e_kg || 0)).toFixed(2)} kg
                                                     </span>
                                                 </div>
                                                 <div>
-                                                    <span className="text-slate-500 block">Carbon Points</span>
+                                                    <span className="text-slate-500 block">Carbon Points<ApproxTag /></span>
                                                     <span className="font-semibold text-emerald-400">
-                                                        {parseFloat(String(claim.carbon_points || 0)).toFixed(2)} pts
+                                                        ~{parseFloat(String(claim.carbon_points || 0)).toFixed(2)} pts
                                                     </span>
                                                 </div>
                                             </div>
@@ -798,33 +799,33 @@ export default function PlantDetailModal({ plant, onClose, onObservationAdded }:
 
                                             <div className="sm:col-span-2 grid grid-cols-2 gap-2 text-xs">
                                                 <div className="bg-slate-900/60 p-2 rounded-lg border border-slate-800">
-                                                    <span className="text-slate-500 block text-[10px] uppercase">Health Score</span>
+                                                    <span className="text-slate-500 flex items-center text-[10px] uppercase">Health Score<ApproxTag /></span>
                                                     <span className="font-bold text-emerald-400 text-sm">
-                                                        {parseFloat(String(todayObservation.health_score || 0)).toFixed(1)}%
+                                                        ~{parseFloat(String(todayObservation.health_score || 0)).toFixed(1)}%
                                                     </span>
                                                 </div>
                                                 <div className="bg-slate-900/60 p-2 rounded-lg border border-slate-800">
-                                                    <span className="text-slate-500 block text-[10px] uppercase">Standing CO₂e Stock</span>
+                                                    <span className="text-slate-500 flex items-center text-[10px] uppercase">Standing CO₂e Stock<ApproxTag /></span>
                                                     <span className="font-bold text-teal-300 text-sm">
-                                                        {parseFloat(String(todayObservation.co2e_kg || 0)).toFixed(2)} kg
+                                                        ~{parseFloat(String(todayObservation.co2e_kg || 0)).toFixed(2)} kg
                                                     </span>
                                                     <span className="text-[10px] text-slate-500 block">
-                                                        {parseFloat(String(todayObservation.carbon_stock_kg || 0)).toFixed(2)} kg C stored
+                                                        ~{parseFloat(String(todayObservation.carbon_stock_kg || 0)).toFixed(2)} kg C stored
                                                     </span>
                                                 </div>
                                                 <div className="bg-slate-900/60 p-2 rounded-lg border border-slate-800">
-                                                    <span className="text-slate-500 block text-[10px] uppercase">Daily Absorption</span>
+                                                    <span className="text-slate-500 flex items-center text-[10px] uppercase">Daily Absorption<ApproxTag /></span>
                                                     <span className="font-bold text-emerald-400 text-sm">
-                                                        +{parseFloat(String(todayObservation.daily_co2e_sequestration_kg || 0)).toFixed(4)} kg/d
+                                                        ~+{parseFloat(String(todayObservation.daily_co2e_sequestration_kg || 0)).toFixed(4)} kg/d
                                                     </span>
                                                     <span className="text-[10px] text-slate-500 block">
-                                                        Rate (FAO/IPCC)
+                                                        Approx. Rate (FAO/IPCC)
                                                     </span>
                                                 </div>
                                                 <div className="bg-slate-900/60 p-2 rounded-lg border border-slate-800">
-                                                    <span className="text-slate-500 block text-[10px] uppercase">Biomass (Dry)</span>
+                                                    <span className="text-slate-500 flex items-center text-[10px] uppercase">Biomass (Dry)<ApproxTag /></span>
                                                     <span className="font-bold text-slate-300 text-sm">
-                                                        {parseFloat(String(todayObservation.biomass_kg || 0)).toFixed(2)} kg
+                                                        ~{parseFloat(String(todayObservation.biomass_kg || 0)).toFixed(2)} kg
                                                     </span>
                                                     <span className="text-[10px] text-slate-500 block">
                                                         Conf: {(parseFloat(String(todayObservation.ml_confidence || 0)) * 100).toFixed(0)}%
@@ -919,13 +920,14 @@ export default function PlantDetailModal({ plant, onClose, onObservationAdded }:
                                                                 )}
                                                             </div>
                                                             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 mt-1">
-                                                                <span>Health: <strong className="text-emerald-400">{parseFloat(String(obs.health_score || 0)).toFixed(0)}%</strong></span>
+                                                                <span>Health: <strong className="text-emerald-400">~{parseFloat(String(obs.health_score || 0)).toFixed(0)}%</strong></span>
                                                                 <span>•</span>
-                                                                <span>Stock: <strong className="text-teal-300">{parseFloat(String(obs.co2e_kg || 0)).toFixed(2)} kg</strong></span>
+                                                                <span>Stock: <strong className="text-teal-300">~{parseFloat(String(obs.co2e_kg || 0)).toFixed(2)} kg</strong></span>
                                                                 <span>•</span>
-                                                                <span>Daily: <strong className="text-emerald-300">+{parseFloat(String(obs.daily_co2e_sequestration_kg || 0)).toFixed(3)} kg/d</strong></span>
+                                                                <span>Daily: <strong className="text-emerald-300">~+{parseFloat(String(obs.daily_co2e_sequestration_kg || 0)).toFixed(3)} kg/d</strong></span>
                                                                 <span>•</span>
                                                                 <span>Conf: <strong className="text-slate-300">{(parseFloat(String(obs.ml_confidence || 0)) * 100).toFixed(0)}%</strong></span>
+                                                                <ApproxTag />
                                                             </div>
                                                         </div>
                                                     </div>
@@ -1291,24 +1293,24 @@ export default function PlantDetailModal({ plant, onClose, onObservationAdded }:
                                 <span className="font-semibold text-slate-200">{selectedDetailObs.species}</span>
                             </div>
                             <div className="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">
-                                <span className="text-slate-500 block">Health Score</span>
-                                <span className="font-semibold text-emerald-400">{selectedDetailObs.health_score}%</span>
+                                <span className="text-slate-500 flex items-center">Health Score<ApproxTag /></span>
+                                <span className="font-semibold text-emerald-400">~{selectedDetailObs.health_score}%</span>
                             </div>
                             <div className="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">
-                                <span className="text-slate-500 block">Dry Biomass (kg)</span>
-                                <span className="font-semibold text-slate-200">{parseFloat(String(selectedDetailObs.biomass_kg)).toFixed(3)} kg</span>
+                                <span className="text-slate-500 flex items-center">Dry Biomass (kg)<ApproxTag /></span>
+                                <span className="font-semibold text-slate-200">~{parseFloat(String(selectedDetailObs.biomass_kg)).toFixed(3)} kg</span>
                             </div>
                             <div className="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">
-                                <span className="text-slate-500 block">Standing Carbon Stock</span>
-                                <span className="font-semibold text-teal-300">{parseFloat(String(selectedDetailObs.carbon_stock_kg)).toFixed(3)} kg C</span>
+                                <span className="text-slate-500 flex items-center">Standing Carbon Stock<ApproxTag /></span>
+                                <span className="font-semibold text-teal-300">~{parseFloat(String(selectedDetailObs.carbon_stock_kg)).toFixed(3)} kg C</span>
                             </div>
                             <div className="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">
-                                <span className="text-slate-500 block">Standing CO₂e Stock</span>
-                                <span className="font-semibold text-teal-400">{parseFloat(String(selectedDetailObs.co2e_kg)).toFixed(3)} kg CO₂e</span>
+                                <span className="text-slate-500 flex items-center">Standing CO₂e Stock<ApproxTag /></span>
+                                <span className="font-semibold text-teal-400">~{parseFloat(String(selectedDetailObs.co2e_kg)).toFixed(3)} kg CO₂e</span>
                             </div>
                             <div className="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">
-                                <span className="text-slate-500 block">Daily Sequestration Rate</span>
-                                <span className="font-semibold text-emerald-400">+{parseFloat(String(selectedDetailObs.daily_co2e_sequestration_kg || 0)).toFixed(4)} kg CO₂e/d</span>
+                                <span className="text-slate-500 flex items-center">Daily Sequestration Rate<ApproxTag /></span>
+                                <span className="font-semibold text-emerald-400">~+{parseFloat(String(selectedDetailObs.daily_co2e_sequestration_kg || 0)).toFixed(4)} kg CO₂e/d</span>
                             </div>
                             <div className="bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">
                                 <span className="text-slate-500 block">ML Confidence</span>
@@ -1342,8 +1344,8 @@ export default function PlantDetailModal({ plant, onClose, onObservationAdded }:
                                 <span>🔬</span> Scientific Calculation Provenance
                             </div>
                             <p className="text-slate-400 leading-relaxed">
-                                Standing Carbon = Dry Biomass × 0.47 carbon fraction (IPCC 2006). Total CO₂e = Carbon Stock × 44/12.
-                                Daily sequestration is the estimated incremental daily capture rate, not total standing wood.
+                                <strong className="text-amber-300">Simulation / Approximated Estimate:</strong> Standing Carbon ≈ Dry Biomass × 0.47 carbon fraction (IPCC 2006). Total CO₂e ≈ Carbon Stock × 44/12.
+                                Daily sequestration is an approximated incremental daily capture rate, not measured physical wood growth.
                             </p>
                             <div className="pt-1 border-t border-slate-800/80 flex flex-wrap gap-x-4 gap-y-1 text-slate-500">
                                 <div><strong>Method:</strong> {selectedDetailObs.estimation_method || 'allometric_growth_stage_and_health_model'}</div>

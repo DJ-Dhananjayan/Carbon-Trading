@@ -1,5 +1,7 @@
 # Carbon Trading Platform — System Audit
 
+> **Status Notice (Dec 29, 2026):** This historical August 14, 2026 audit is **outdated**. Subsequent updates removed MongoDB, added atomic PostgreSQL transactions (`BEGIN`/`COMMIT`/`ROLLBACK` + `FOR UPDATE`), implemented simulated withdrawal workflows, added IoT/daily plant observation tracking, added `~approx` / simulation badges across all portals, and fixed Nginx, Docker, CSV, timezone, blockchain ownership, and marketplace field-mapping bugs. See current simulation limitations clearly labeled in the UI.
+
 > **Audit Date:** August 14, 2026  
 > **Target Project:** GREEN COINS — Carbon Trading Platform (`/Users/dj/Downloads/Carbon-Trading-main`)  
 > **Auditor:** Antigravity AI Engineering Audit Suite  

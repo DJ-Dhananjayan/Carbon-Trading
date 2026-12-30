@@ -9,10 +9,10 @@ interface WalletData {
         user_id: number;
         balance: string | number;
         carbon_points: number;
-        total_co2_offset: string | number;
     };
     earnings: any[];
     withdrawals?: any[];
+    total_withdrawn?: number;
 }
 
 export default function Wallet() {
@@ -32,6 +32,7 @@ export default function Wallet() {
     // Full transactions history state
     const [transactions, setTransactions] = useState<any[]>([]);
     const [withdrawals, setWithdrawals] = useState<any[]>([]);
+    const [loadError, setLoadError] = useState<string | null>(null);
 
     useEffect(() => {
         loadWallet();
@@ -41,22 +42,23 @@ export default function Wallet() {
 
     const loadWallet = () => {
         setLoading(true);
+        setLoadError(null);
         api.get('/user/wallet')
             .then((r) => setData(r.data))
-            .catch(() => {})
+            .catch((err) => setLoadError(err.response?.data?.error || 'Failed to load wallet data'))
             .finally(() => setLoading(false));
     };
 
     const loadWithdrawals = () => {
         api.get('/user/wallet/withdrawals')
             .then((r) => setWithdrawals(r.data.withdrawals || []))
-            .catch(() => {});
+            .catch((err) => setLoadError((prev) => prev || err.response?.data?.error || 'Failed to load withdrawals'));
     };
 
     const loadTransactions = () => {
         api.get('/user/wallet/transactions')
             .then((r) => setTransactions(r.data.transactions || []))
-            .catch(() => {});
+            .catch((err) => setLoadError((prev) => prev || err.response?.data?.error || 'Failed to load transactions'));
     };
 
     const currentBalance = parseFloat(String(data?.wallet?.balance || 0));
@@ -140,6 +142,19 @@ export default function Wallet() {
                     </div>
                 </div>
 
+                {/* Load Error Banner */}
+                {loadError && (
+                    <div className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-4 text-sm text-rose-300">
+                        <span>⚠️ {loadError}</span>
+                        <button
+                            onClick={() => { loadWallet(); loadWithdrawals(); loadTransactions(); }}
+                            className="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-xs font-semibold"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                )}
+
                 {/* Balances & Stats Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                     {/* Withdrawable Balance */}
@@ -189,10 +204,13 @@ export default function Wallet() {
                             </span>
                             <p className="text-4xl font-extrabold text-sky-400 mt-2">
                                 ₹
-                                {withdrawals
-                                    .filter((w) => w.status === 'COMPLETED')
-                                    .reduce((acc, curr) => acc + parseFloat(curr.amount), 0)
-                                    .toFixed(2)}
+                                {(
+                                    typeof data?.total_withdrawn === 'number'
+                                        ? data.total_withdrawn
+                                        : withdrawals
+                                              .filter((w) => w.status === 'COMPLETED')
+                                              .reduce((acc, curr) => acc + parseFloat(curr.amount), 0)
+                                ).toFixed(2)}
                             </p>
                             <p className="text-xs text-slate-500 mt-1">Processed across {withdrawals.length} withdrawal requests</p>
                         </div>

@@ -491,7 +491,7 @@ export class MarketplaceService {
         }
 
         const order = res.rows[0];
-        if (order.buyer_id !== userId && order.seller_id !== userId && userRole !== 'ADMIN' && userRole !== 'GOVERNMENT') {
+        if (order.buyer_id !== userId && order.seller_id !== userId && userRole !== 'GOVERNMENT') {
             const err: any = new Error('Forbidden: You do not have access to this order');
             err.statusCode = 403;
             throw err;

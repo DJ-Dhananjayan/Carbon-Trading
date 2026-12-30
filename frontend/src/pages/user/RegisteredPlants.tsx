@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
 import LiveCountdown from '../../components/LiveCountdown';
 import PlantDetailModal, { RegisteredPlant } from '../../components/PlantDetailModal';
+import ApproxTag from '../../components/ApproxTag';
 import api from '../../api';
 
 export default function RegisteredPlants() {
@@ -286,20 +287,23 @@ export default function RegisteredPlants() {
                                             <div className="grid grid-cols-3 gap-2 bg-slate-900/60 p-2.5 rounded-xl border border-slate-800 text-center">
                                                 <div>
                                                     <span className="text-[10px] text-slate-500 block uppercase">Health</span>
-                                                    <span className="text-xs font-bold text-emerald-400">{plant.current_health}%</span>
+                                                    <span className="text-xs font-bold text-emerald-400">~{plant.current_health}%</span>
                                                 </div>
                                                 <div>
                                                     <span className="text-[10px] text-slate-500 block uppercase">Biomass</span>
                                                     <span className="text-xs font-bold text-slate-300">
-                                                        {parseFloat(String(plant.current_biomass || 0)).toFixed(1)} kg
+                                                        ~{parseFloat(String(plant.current_biomass || 0)).toFixed(1)} kg
                                                     </span>
                                                 </div>
                                                 <div>
                                                     <span className="text-[10px] text-slate-500 block uppercase">Points</span>
                                                     <span className="text-xs font-bold text-teal-300">
-                                                        {parseFloat(String(plant.total_carbon_points || 0)).toFixed(1)}
+                                                        ~{parseFloat(String(plant.total_carbon_points || 0)).toFixed(1)}
                                                     </span>
                                                 </div>
+                                            </div>
+                                            <div className="flex justify-center -mt-2">
+                                                <ApproxTag label="~approx metrics" reason="Health, biomass, and carbon points are approximated by simulated ML & allometric models." className="!ml-0" />
                                             </div>
 
                                             {/* Daily Observation Telemetry Status */}

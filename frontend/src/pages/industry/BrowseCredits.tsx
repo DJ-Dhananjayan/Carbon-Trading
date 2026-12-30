@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '../../components/Sidebar';
+import ApproxTag from '../../components/ApproxTag';
 import api from '../../api';
 
 interface CarbonCredit {
@@ -60,6 +61,7 @@ export default function BrowseCredits() {
     // Industry portfolio & transaction state
     const [industryWallet, setIndustryWallet] = useState<any>(null);
     const [walletLoading, setWalletLoading] = useState(false);
+    const [loadError, setLoadError] = useState<string | null>(null);
 
     useEffect(() => {
         loadCredits();
@@ -68,9 +70,10 @@ export default function BrowseCredits() {
 
     const loadCredits = () => {
         setLoading(true);
+        setLoadError(null);
         api.get('/industry/credits/available')
             .then((r) => setCredits(r.data.credits || []))
-            .catch(() => {})
+            .catch((err) => setLoadError(err.response?.data?.error || 'Failed to load marketplace credits'))
             .finally(() => setLoading(false));
     };
 
@@ -78,7 +81,7 @@ export default function BrowseCredits() {
         setWalletLoading(true);
         api.get('/industry/wallet')
             .then((r) => setIndustryWallet(r.data))
-            .catch(() => {})
+            .catch((err) => setLoadError((prev) => prev || err.response?.data?.error || 'Failed to load industry wallet'))
             .finally(() => setWalletLoading(false));
     };
 
@@ -174,6 +177,19 @@ export default function BrowseCredits() {
                     </div>
                 </div>
 
+                {/* Load Error Banner */}
+                {loadError && (
+                    <div className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-4 text-sm text-rose-300">
+                        <span>⚠️ {loadError}</span>
+                        <button
+                            onClick={() => { loadCredits(); loadIndustryWallet(); }}
+                            className="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-xs font-semibold"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                )}
+
                 {/* Portfolio Summary Stats Bar */}
                 {industryWallet && (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
@@ -184,15 +200,15 @@ export default function BrowseCredits() {
                             </p>
                         </div>
                         <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 backdrop-blur-sm">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Carbon Offset</p>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center">Total Carbon Offset<ApproxTag reason="Sum of approximated CO₂e from purchased credits." /></p>
                             <p className="text-2xl font-bold text-sky-400 mt-1">
-                                {parseFloat(industryWallet.total_carbon_offset_kg || 0).toFixed(2)} <span className="text-sm font-normal text-slate-400">kg CO₂</span>
+                                ~{parseFloat(industryWallet.carbon_offset_total_kg ?? industryWallet.industry?.carbon_offset_total ?? 0).toFixed(2)} <span className="text-sm font-normal text-slate-400">kg CO₂</span>
                             </p>
                         </div>
                         <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 backdrop-blur-sm">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Carbon Points Balance</p>
+                            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center">Carbon Points Balance<ApproxTag reason="Approximate net points based on simulated emissions and offset credits." /></p>
                             <p className="text-2xl font-bold text-emerald-300 mt-1">
-                                {industryWallet.carbon_points || 0} <span className="text-sm font-normal text-slate-400">pts</span>
+                                ~{Number(industryWallet.wallet?.carbon_points ?? 0).toFixed(2)} <span className="text-sm font-normal text-slate-400">pts</span>
                             </p>
                         </div>
                     </div>
@@ -228,7 +244,7 @@ export default function BrowseCredits() {
                                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
                         }`}
                     >
-                        📜 Purchase History ({industryWallet?.recent_purchases?.length || 0})
+                        📜 Purchase History ({industryWallet?.transactions?.length || 0})
                     </button>
                 </div>
 
@@ -292,16 +308,16 @@ export default function BrowseCredits() {
                                             {/* Metrics breakdown */}
                                             <div className="grid grid-cols-2 gap-2 my-4 p-3 rounded-xl bg-slate-950/60 border border-slate-800/60 text-xs">
                                                 <div>
-                                                    <p className="text-slate-500">CO₂ Offset</p>
-                                                    <p className="font-semibold text-slate-200 mt-0.5">{c.carbon_value} kg CO₂</p>
+                                                    <p className="text-slate-500 flex items-center">CO₂ Offset<ApproxTag reason="Approximated CO₂e value from ML/allometric estimate." /></p>
+                                                    <p className="font-semibold text-slate-200 mt-0.5">~{c.carbon_value} kg CO₂</p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-slate-500">Green Points</p>
-                                                    <p className="font-semibold text-emerald-300 mt-0.5">{c.carbon_points} pts</p>
+                                                    <p className="text-slate-500 flex items-center">Green Points<ApproxTag reason="1 pt ≈ 1 kg approximated CO₂e." /></p>
+                                                    <p className="font-semibold text-emerald-300 mt-0.5">~{c.carbon_points} pts</p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-slate-500">Plant Health</p>
-                                                    <p className="font-semibold text-sky-300 mt-0.5">{c.plant_health || 85}% Score</p>
+                                                    <p className="text-slate-500 flex items-center">Plant Health<ApproxTag reason="Approximated health score from simulated ML model." /></p>
+                                                    <p className="font-semibold text-sky-300 mt-0.5">~{c.plant_health || 85}% Score</p>
                                                 </div>
                                                 <div>
                                                     <p className="text-slate-500">Seller / Steward</p>
@@ -348,8 +364,8 @@ export default function BrowseCredits() {
                                                 <tr key={h.id} className="hover:bg-slate-800/30">
                                                     <td className="py-3.5 px-4 font-mono text-xs text-sky-400">#{h.id}</td>
                                                     <td className="py-3.5 px-4 font-medium">{h.plant_species}</td>
-                                                    <td className="py-3.5 px-4">{h.carbon_value} kg CO₂</td>
-                                                    <td className="py-3.5 px-4 text-emerald-400">{h.carbon_points}</td>
+                                                    <td className="py-3.5 px-4">~{h.carbon_value} kg CO₂<ApproxTag reason="Approximated CO₂e credit value." /></td>
+                                                    <td className="py-3.5 px-4 text-emerald-400">~{h.carbon_points}</td>
                                                     <td className="py-3.5 px-4 font-semibold text-slate-100">₹{parseFloat(h.price).toFixed(2)}</td>
                                                     <td className="py-3.5 px-4">
                                                         <span className="px-2 py-0.5 rounded text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
@@ -371,7 +387,7 @@ export default function BrowseCredits() {
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                         <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800">
                             <h3 className="text-lg font-bold text-white mb-4">Marketplace Orders & Settlements</h3>
-                            {!industryWallet?.recent_purchases || industryWallet.recent_purchases.length === 0 ? (
+                            {!industryWallet?.transactions || industryWallet.transactions.length === 0 ? (
                                 <p className="text-sm text-slate-500 py-6 text-center">No past transactions found.</p>
                             ) : (
                                 <div className="overflow-x-auto">
@@ -386,7 +402,7 @@ export default function BrowseCredits() {
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-800/60 text-slate-200">
-                                            {industryWallet.recent_purchases.map((tx: any) => (
+                                            {industryWallet.transactions.map((tx: any) => (
                                                 <tr key={tx.id} className="hover:bg-slate-800/30">
                                                     <td className="py-3.5 px-4 text-xs text-slate-400">
                                                         {new Date(tx.created_at).toLocaleString()}
@@ -494,11 +510,11 @@ export default function BrowseCredits() {
                                         </div>
                                         <div className="flex justify-between text-slate-400">
                                             <span>Carbon Value:</span>
-                                            <span className="text-slate-200">{selectedCredit.carbon_value} kg CO₂</span>
+                                            <span className="text-slate-200">~{selectedCredit.carbon_value} kg CO₂<ApproxTag reason="Approximated CO₂e estimate." /></span>
                                         </div>
                                         <div className="flex justify-between text-slate-400">
                                             <span>Green Points:</span>
-                                            <span className="text-emerald-400 font-semibold">{selectedCredit.carbon_points} pts</span>
+                                            <span className="text-emerald-400 font-semibold">~{selectedCredit.carbon_points} pts<ApproxTag reason="1 pt ≈ 1 kg approximated CO₂e." /></span>
                                         </div>
                                         <div className="border-t border-slate-800 pt-2 flex justify-between text-sm font-bold text-white">
                                             <span>Total Authoritative Price:</span>

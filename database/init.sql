@@ -24,7 +24,7 @@ CREATE TABLE wallets (
     id SERIAL PRIMARY KEY,
     user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
     balance DECIMAL(12,2) DEFAULT 0.00,
-    carbon_points INTEGER DEFAULT 0,
+    carbon_points NUMERIC(18,4) DEFAULT 0,
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW(),
     UNIQUE(user_id)
@@ -68,7 +68,7 @@ CREATE TABLE carbon_credits (
     plant_health INTEGER DEFAULT 0,
     carbon_per_day_kg DECIMAL(10,4) DEFAULT 0,
     carbon_value DECIMAL(10,2) NOT NULL DEFAULT 0,
-    carbon_points INTEGER DEFAULT 0,
+    carbon_points DECIMAL(10,4) DEFAULT 0,
     price DECIMAL(10,2) DEFAULT 0,
     status credit_status DEFAULT 'PENDING',
     blockchain_tx_id VARCHAR(255),
@@ -81,6 +81,43 @@ CREATE TABLE carbon_credits (
     updated_at TIMESTAMP DEFAULT NOW()
 );
 
+-- Orders table (Marketplace - Stage 8)
+CREATE TABLE IF NOT EXISTS orders (
+    id SERIAL PRIMARY KEY,
+    order_number VARCHAR(100) UNIQUE NOT NULL,
+    buyer_id INTEGER NOT NULL REFERENCES users(id),
+    seller_id INTEGER NOT NULL REFERENCES users(id),
+    credit_id INTEGER NOT NULL REFERENCES carbon_credits(id),
+    quantity INTEGER DEFAULT 1,
+    unit_price DECIMAL(12, 2) NOT NULL,
+    total_amount DECIMAL(12, 2) NOT NULL,
+    currency VARCHAR(10) DEFAULT 'INR',
+    status VARCHAR(50) DEFAULT 'PENDING',
+    payment_method VARCHAR(50) DEFAULT 'SIMULATED_GATEWAY',
+    payment_id VARCHAR(100),
+    failure_reason TEXT,
+    idempotency_key VARCHAR(100) UNIQUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Withdrawals table (Simulated Payouts - Stage 8)
+CREATE TABLE IF NOT EXISTS withdrawals (
+    id SERIAL PRIMARY KEY,
+    withdrawal_number VARCHAR(100) UNIQUE NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    amount DECIMAL(12, 2) NOT NULL,
+    currency VARCHAR(10) DEFAULT 'INR',
+    payout_method VARCHAR(50) DEFAULT 'SIMULATED_BANK_TRANSFER',
+    destination_account VARCHAR(100) NOT NULL,
+    status VARCHAR(50) DEFAULT 'PENDING',
+    payout_reference VARCHAR(100),
+    failure_reason TEXT,
+    idempotency_key VARCHAR(100) UNIQUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 -- Transactions table
 CREATE TABLE transactions (
     id SERIAL PRIMARY KEY,
@@ -90,6 +127,10 @@ CREATE TABLE transactions (
     tx_type tx_type NOT NULL,
     amount DECIMAL(10,2),
     blockchain_tx_id VARCHAR(255),
+    order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+    withdrawal_id INTEGER REFERENCES withdrawals(id) ON DELETE SET NULL,
+    description TEXT,
+    status VARCHAR(50) DEFAULT 'COMPLETED',
     created_at TIMESTAMP DEFAULT NOW()
 );
 
@@ -183,6 +224,7 @@ CREATE TABLE plant_observations (
     calculation_version VARCHAR(50) DEFAULT 'v6.0.0-scientific-fao-ipcc',
     estimation_method VARCHAR(100) DEFAULT 'allometric_growth_stage_and_health_model',
     processing_status VARCHAR(50) DEFAULT 'COMPLETED',
+    raw_ml_response JSONB,
     calculation_metadata JSONB,
     ingestion_source VARCHAR(30) DEFAULT 'MANUAL',
     device_id VARCHAR(100),
@@ -254,6 +296,11 @@ CREATE INDEX idx_plant_devices_plant ON plant_devices(plant_container_id);
 CREATE INDEX idx_plant_devices_user ON plant_devices(user_id);
 CREATE INDEX idx_plant_devices_key_hash ON plant_devices(api_key_hash);
 CREATE INDEX idx_ingestion_jobs_status_date ON ingestion_jobs(status, scheduled_date);
+CREATE INDEX IF NOT EXISTS idx_orders_buyer ON orders(buyer_id);
+CREATE INDEX IF NOT EXISTS idx_orders_credit ON orders(credit_id);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+CREATE INDEX IF NOT EXISTS idx_withdrawals_user ON withdrawals(user_id);
+CREATE INDEX IF NOT EXISTS idx_withdrawals_status ON withdrawals(status);
 
 -- Seed government user (password: admin123)
 INSERT INTO users (email, password_hash, name, role) VALUES

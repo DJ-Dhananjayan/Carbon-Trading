@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Sidebar from '../../components/Sidebar';
+import ApproxTag from '../../components/ApproxTag';
 import api from '../../api';
 
 export default function GovDashboard() {
@@ -65,14 +66,17 @@ export default function GovDashboard() {
 
                     <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
                         {[
-                            { label: 'Total Users', value: data?.total_users || 0, color: '#a78bfa' },
-                            { label: 'Total Credits', value: data?.total_credits || 0, color: '#10b981' },
-                            { label: 'Transactions', value: data?.total_transactions || 0, color: '#60a5fa' },
-                            { label: 'Carbon (kg)', value: Number(data?.total_carbon_value || 0).toFixed(1), color: '#f59e0b' },
-                            { label: 'Revenue (₹)', value: Number(data?.total_revenue || 0).toFixed(0), color: '#ef4444' },
+                            { label: 'Total Users', value: data?.total_users || 0, color: '#a78bfa', approx: false },
+                            { label: 'Total Credits', value: data?.total_credits || 0, color: '#10b981', approx: false },
+                            { label: 'Transactions', value: data?.total_transactions || 0, color: '#60a5fa', approx: false },
+                            { label: 'Carbon (kg)', value: `~${Number(data?.total_carbon_value || 0).toFixed(1)}`, color: '#f59e0b', approx: true },
+                            { label: 'Revenue (₹)', value: Number(data?.total_revenue || 0).toFixed(0), color: '#ef4444', approx: true },
                         ].map((s, i) => (
                             <div key={i} className="stat-card">
-                                <p className="text-slate-400 text-xs">{s.label}</p>
+                                <p className="text-slate-400 text-xs flex items-center">
+                                    {s.label}
+                                    {s.approx && <ApproxTag reason={s.label.includes('Carbon') ? 'Sum of approximated CO₂e credit estimates.' : 'Simulated revenue from demo marketplace orders.'} />}
+                                </p>
                                 <p className="text-2xl font-bold mt-1" style={{ color: s.color }}>{s.value}</p>
                             </div>
                         ))}
